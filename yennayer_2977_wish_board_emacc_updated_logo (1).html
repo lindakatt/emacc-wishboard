@@ -1,0 +1,1218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Yennayer 2977 Wish Board — EMACC</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --bg-board: #f6f2ea;
+      --dot-color: rgba(58, 34, 24, 0.14);
+      --espresso: #3a2218;
+      --espresso-light: #573628;
+      --surface: #ffffff;
+      --border-soft: rgba(58, 34, 24, 0.14);
+      --text-muted: #6e584e;
+      --note-cream: #fae6a2;
+      --note-white: #ffffff;
+      --note-rose: #f6d8d2;
+      --note-mint: #d9ece2;
+      --note-sky: #d9eaf7;
+      --note-lavender: #e5dcf5;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background-color: var(--bg-board);
+      background-image: radial-gradient(var(--dot-color) 1.25px, transparent 1.25px);
+      background-size: 20px 20px;
+      color: var(--espresso);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    .font-hand {
+      font-family: 'Caveat', cursive;
+    }
+
+    /* Header */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(246, 242, 234, 0.9);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 14px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .logo-frame {
+      width: 68px;
+      height: 68px;
+      flex-shrink: 0;
+      border-radius: 9999px;
+      background: #ffffff;
+      border: 2px solid rgba(58, 34, 24, 0.22);
+      box-shadow: 0 6px 16px rgba(58, 34, 24, 0.14);
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      position: relative;
+      cursor: pointer;
+    }
+
+    .logo-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      transform: scale(1.06);
+      display: block;
+    }
+
+    .logo-badge-hint {
+      position: absolute;
+      inset: auto 0 0 0;
+      background: rgba(58, 34, 24, 0.82);
+      color: #ffffff;
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      text-align: center;
+      padding: 2px 0;
+      opacity: 0;
+      transition: opacity 0.16s ease;
+      pointer-events: none;
+    }
+
+    .logo-frame:hover .logo-badge-hint {
+      opacity: 1;
+    }
+
+    .eyebrow {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--espresso-light);
+      margin: 0 0 2px;
+    }
+
+    .site-title {
+      margin: 0;
+      font-size: clamp(1.15rem, 2.5vw, 1.55rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+
+    .site-subtitle {
+      margin: 3px 0 0;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      padding: 9px 13px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.14s ease, background-color 0.14s ease, box-shadow 0.14s ease;
+      background: var(--surface);
+      color: var(--espresso);
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      background: #fdfbf7;
+      transform: translateY(-1px);
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--espresso);
+      color: #ffffff;
+      border-color: var(--espresso);
+      box-shadow: 0 6px 16px rgba(58, 34, 24, 0.22);
+    }
+
+    .btn-primary:hover {
+      background: var(--espresso-light);
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 36px 18px 56px;
+    }
+
+    /* 3D Pushpin */
+    .pushpin {
+      width: 24px;
+      height: 24px;
+      border-radius: 9999px;
+      background: radial-gradient(circle at 32% 28%, #d4967c 0%, #8f4731 48%, #471d12 100%);
+      box-shadow:
+        0 6px 10px rgba(58, 34, 24, 0.34),
+        inset 0 2px 3px rgba(255, 255, 255, 0.45);
+      position: relative;
+      z-index: 5;
+    }
+
+    .pushpin::after {
+      content: '';
+      position: absolute;
+      bottom: -4px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 6px;
+      height: 6px;
+      border-radius: 9999px;
+      background: rgba(58, 34, 24, 0.22);
+      filter: blur(1px);
+    }
+
+    /* Composer Section */
+    .composer-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-bottom: 36px;
+    }
+
+    .composer-note {
+      width: 100%;
+      max-width: 440px;
+      background-color: var(--note-cream);
+      border-radius: 26px;
+      padding: 24px 24px 26px;
+      border: 1px solid rgba(58, 34, 24, 0.14);
+      box-shadow:
+        0 20px 38px rgba(58, 34, 24, 0.14),
+        0 4px 10px rgba(58, 34, 24, 0.08);
+      transform: rotate(-0.8deg);
+      transition: background-color 0.25s ease, box-shadow 0.25s ease;
+      position: relative;
+    }
+
+    .composer-pin {
+      margin: -38px auto 14px;
+    }
+
+    .note-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .badge-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 5px 12px;
+      border-radius: 9999px;
+      background: rgba(58, 34, 24, 0.11);
+      color: var(--espresso);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .note-actions-top {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tifinagh-mark {
+      font-size: 22px;
+      line-height: 1;
+      color: rgba(58, 34, 24, 0.78);
+      user-select: none;
+    }
+
+    .toggle-btn {
+      border: 1px solid rgba(58, 34, 24, 0.16);
+      background: rgba(255, 255, 255, 0.55);
+      color: var(--espresso);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 9999px;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+
+    .toggle-btn:hover {
+      background: rgba(255, 255, 255, 0.88);
+    }
+
+    .composer-form {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .composer-form.is-hidden {
+      display: none;
+    }
+
+    .wish-textarea-box {
+      background: rgba(255, 255, 255, 0.55);
+      border: 1px solid rgba(58, 34, 24, 0.12);
+      border-radius: 18px;
+      padding: 12px 14px;
+    }
+
+    .wish-textarea {
+      width: 100%;
+      min-height: 118px;
+      border: none;
+      background: transparent;
+      resize: vertical;
+      font-family: 'Caveat', cursive;
+      font-size: 1.75rem;
+      line-height: 1.15;
+      color: var(--espresso);
+      outline: none;
+    }
+
+    .wish-textarea::placeholder {
+      color: rgba(58, 34, 24, 0.44);
+    }
+
+    .textarea-meta {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(58, 34, 24, 0.12);
+      font-size: 0.76rem;
+      color: rgba(58, 34, 24, 0.76);
+    }
+
+    .field-label {
+      display: block;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: rgba(58, 34, 24, 0.82);
+      margin-bottom: 6px;
+    }
+
+    .field-input,
+    .field-select {
+      width: 100%;
+      border-radius: 14px;
+      border: 1px solid rgba(58, 34, 24, 0.16);
+      background: rgba(255, 255, 255, 0.82);
+      padding: 10px 13px;
+      font-size: 0.9rem;
+      color: var(--espresso);
+      outline: none;
+      transition: background-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .field-input:focus,
+    .field-select:focus {
+      background: #ffffff;
+      box-shadow: 0 0 0 3px rgba(58, 34, 24, 0.14);
+    }
+
+    .swatch-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .swatch {
+      width: 32px;
+      height: 32px;
+      border-radius: 9999px;
+      border: 2px solid rgba(58, 34, 24, 0.22);
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+      padding: 0;
+    }
+
+    .swatch:hover {
+      transform: scale(1.08);
+    }
+
+    .swatch.is-selected {
+      transform: scale(1.12);
+      border-color: var(--espresso);
+      box-shadow: 0 0 0 3px rgba(246, 242, 234, 0.95), 0 0 0 5px var(--espresso);
+    }
+
+    .pin-submit {
+      width: 100%;
+      margin-top: 2px;
+      padding: 12px 18px;
+      border-radius: 16px;
+      border: none;
+      background: var(--espresso);
+      color: #ffffff;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 8px 18px rgba(58, 34, 24, 0.24);
+      transition: background-color 0.15s ease, transform 0.12s ease;
+    }
+
+    .pin-submit:hover {
+      background: var(--espresso-light);
+    }
+
+    .pin-submit:active {
+      transform: scale(0.99);
+    }
+
+    /* Filter Bar */
+    .filter-section {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .filter-pill {
+      padding: 9px 18px;
+      border-radius: 9999px;
+      border: 1px solid var(--border-soft);
+      background: #ffffff;
+      color: var(--espresso);
+      font-size: 0.8rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(58, 34, 24, 0.05);
+      transition: all 0.15s ease;
+    }
+
+    .filter-pill:hover {
+      background: #fcfaf5;
+    }
+
+    .filter-pill.is-active {
+      background: var(--espresso);
+      color: #ffffff;
+      border-color: var(--espresso);
+      box-shadow: 0 6px 14px rgba(58, 34, 24, 0.2);
+    }
+
+    .board-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      gap: 10px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    /* Wishes Grid */
+    .wish-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+      gap: 28px 22px;
+      align-items: start;
+    }
+
+    .wish-card {
+      border-radius: 22px;
+      padding: 22px 20px 18px;
+      border: 1px solid rgba(58, 34, 24, 0.14);
+      box-shadow:
+        0 14px 26px rgba(58, 34, 24, 0.12),
+        0 3px 8px rgba(58, 34, 24, 0.06);
+      position: relative;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .wish-card:hover {
+      transform: translateY(-4px) rotate(0deg) !important;
+      box-shadow: 0 20px 34px rgba(58, 34, 24, 0.18);
+      z-index: 4;
+    }
+
+    .wish-card-pin {
+      margin: -34px auto 12px;
+    }
+
+    .wish-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .wish-tag {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 9999px;
+      background: rgba(58, 34, 24, 0.09);
+      color: var(--espresso);
+    }
+
+    .wish-text {
+      margin: 0 0 16px;
+      font-family: 'Caveat', cursive;
+      font-size: 1.6rem;
+      line-height: 1.18;
+      color: var(--espresso);
+      word-break: break-word;
+      white-space: pre-wrap;
+    }
+
+    .wish-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(58, 34, 24, 0.12);
+      font-size: 0.78rem;
+    }
+
+    .wish-author {
+      font-weight: 700;
+      color: rgba(58, 34, 24, 0.85);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .wish-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .like-btn,
+    .delete-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      border: 1px solid rgba(58, 34, 24, 0.16);
+      background: rgba(255, 255, 255, 0.7);
+      color: var(--espresso);
+      border-radius: 9999px;
+      padding: 4px 9px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.15s ease, transform 0.12s ease;
+    }
+
+    .like-btn.is-liked {
+      background: var(--espresso);
+      color: #ffffff;
+      border-color: var(--espresso);
+    }
+
+    .delete-btn:hover {
+      background: #fbe4e0;
+      color: #8d261d;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 48px 20px;
+      border-radius: 24px;
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px dashed rgba(58, 34, 24, 0.25);
+    }
+
+    /* Footer */
+    .site-footer {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 20px 18px 36px;
+      border-top: 1px solid var(--border-soft);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .footer-code {
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: rgba(58, 34, 24, 0.09);
+      color: var(--espresso);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.76rem;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--espresso);
+      color: #ffffff;
+      padding: 10px 18px;
+      border-radius: 9999px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      box-shadow: 0 12px 24px rgba(58, 34, 24, 0.28);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 60;
+    }
+
+    .toast.is-visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    @media (max-width: 600px) {
+      .composer-note {
+        padding: 20px 18px 22px;
+        transform: rotate(0deg);
+      }
+      .logo-frame {
+        width: 54px;
+        height: 54px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand-group">
+        <label for="logoUploadInput" class="logo-frame" title="Click to replace EMACC logo image">
+          <img
+            id="clubLogoImg"
+            src="1000032295_2.jpg"
+            alt="English Media and Communication Club — Up and Beyond Logo"
+          />
+          <span class="logo-badge-hint">Logo</span>
+        </label>
+        <input id="logoUploadInput" type="file" accept="image/*" class="sr-only" />
+        <div>
+          <p class="eyebrow">YENNAYER 2977 · AMAZIGH NEW YEAR</p>
+          <h1 class="site-title">Wish Board — EMACC</h1>
+          <p class="site-subtitle">English Media and Communication Club · Share a wish anonymously or with your name</p>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <button id="copyLinkBtn" type="button" class="btn">Copy Link</button>
+        <button id="exportJsonBtn" type="button" class="btn">Export JSON</button>
+        <label for="importJsonInput" class="btn" style="margin:0;">Import JSON</label>
+        <input id="importJsonInput" type="file" accept=".json,application/json" class="sr-only" />
+        <button id="jumpComposerBtn" type="button" class="btn btn-primary">+ Write on Note</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Direct-on-Note Sticky Composer -->
+    <section class="composer-wrap" aria-label="Write a Yennayer 2977 wish directly on a sticky note">
+      <div id="composerNote" class="composer-note">
+        <div class="pushpin composer-pin" aria-hidden="true"></div>
+
+        <div class="note-top">
+          <span class="badge-pill">NEW STICKY WISH</span>
+          <div class="note-actions-top">
+            <span class="tifinagh-mark" aria-hidden="true">ⵣ</span>
+            <button id="toggleComposerBtn" type="button" class="toggle-btn" aria-expanded="true">Hide</button>
+          </div>
+        </div>
+
+        <form id="wishForm" class="composer-form">
+          <div class="wish-textarea-box">
+            <label for="wishText" class="sr-only">Write your Yennayer 2977 wish here</label>
+            <textarea
+              id="wishText"
+              class="wish-textarea"
+              maxlength="280"
+              required
+              placeholder="Write your Yennayer 2977 wish here..."
+            ></textarea>
+            <div class="textarea-meta">
+              <span>Anonymous by default — add a name if you like.</span>
+              <span id="charCount">0 / 280</span>
+            </div>
+          </div>
+
+          <div>
+            <label for="wishAuthor" class="field-label">NAME (OPTIONAL)</label>
+            <input
+              id="wishAuthor"
+              type="text"
+              maxlength="60"
+              class="field-input"
+              placeholder="Anonymous"
+            />
+          </div>
+
+          <div>
+            <label for="wishLanguage" class="field-label">LANGUAGE / TAG</label>
+            <select id="wishLanguage" class="field-select">
+              <option value="TAMAZIGHT">TAMAZIGHT</option>
+              <option value="ENGLISH">ENGLISH</option>
+              <option value="FRANÇAIS">FRANÇAIS</option>
+              <option value="TIWIZI">TIWIZI</option>
+            </select>
+          </div>
+
+          <div>
+            <span class="field-label">NOTE COLOR</span>
+            <div id="colorSwatches" class="swatch-row" role="radiogroup" aria-label="Sticky note color">
+              <button type="button" class="swatch is-selected" data-color="#fae6a2" style="background:#fae6a2" aria-label="Cream Yellow"></button>
+              <button type="button" class="swatch" data-color="#ffffff" style="background:#ffffff" aria-label="White"></button>
+              <button type="button" class="swatch" data-color="#f6d8d2" style="background:#f6d8d2" aria-label="Rose"></button>
+              <button type="button" class="swatch" data-color="#d9ece2" style="background:#d9ece2" aria-label="Mint"></button>
+              <button type="button" class="swatch" data-color="#d9eaf7" style="background:#d9eaf7" aria-label="Sky"></button>
+              <button type="button" class="swatch" data-color="#e5dcf5" style="background:#e5dcf5" aria-label="Lavender"></button>
+            </div>
+          </div>
+
+          <button type="submit" class="pin-submit">Pin Wish</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- Filter Bar -->
+    <section class="filter-section" aria-label="Filter wishes by language">
+      <div id="filterPills" class="filter-pills">
+        <button type="button" class="filter-pill is-active" data-filter="ALL">ALL</button>
+        <button type="button" class="filter-pill" data-filter="TAMAZIGHT">TAMAZIGHT</button>
+        <button type="button" class="filter-pill" data-filter="ENGLISH">ENGLISH</button>
+        <button type="button" class="filter-pill" data-filter="FRANÇAIS">FRANÇAIS</button>
+        <button type="button" class="filter-pill" data-filter="TIWIZI">TIWIZI</button>
+      </div>
+      <div class="board-meta">
+        <span id="wishCountLabel">Showing 0 wishes</span>
+        <button id="resetDemoBtn" type="button" class="toggle-btn">Restore Sample Wishes</button>
+      </div>
+    </section>
+
+    <!-- Wishes Board -->
+    <section aria-label="Pinned wishes">
+      <div id="wishGrid" class="wish-grid"></div>
+      <div id="emptyState" class="empty-state" style="display:none;">
+        <p style="font-size:1.1rem;font-weight:700;margin:0 0 6px;">No wishes in this filter yet.</p>
+        <p style="margin:0;color:var(--text-muted);font-size:0.9rem;">Write a wish on the sticky note above to pin the first one!</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div>
+      <strong>EMACC · Up and Beyond</strong> — Yennayer 2977 Community Wish Board
+    </div>
+    <div>
+      Saved locally in <span class="footer-code">localStorage</span>. Use Export / Import JSON to share board snapshots.
+    </div>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'emacc_yennayer_2977_wishes_v1';
+      const FILTER_KEY = 'emacc_yennayer_2977_filter_v1';
+      const LOGO_STORAGE_KEY = 'emacc_yennayer_2977_logo_v1';
+
+      const SEED_WISHES = [
+        {
+          id: 'seed-1',
+          text: 'Aseggas Ameggaz 2977! May our harvests, voices, and friendships flourish across every valley.',
+          author: 'Yasmine',
+          language: 'TAMAZIGHT',
+          color: '#fae6a2',
+          rotation: -1.6,
+          likes: 14,
+          liked: false,
+          userCreated: false
+        },
+        {
+          id: 'seed-2',
+          text: 'May EMACC keep telling bold stories, bridging cultures, and going up and beyond in 2977.',
+          author: 'Anonymous',
+          language: 'ENGLISH',
+          color: '#d9eaf7',
+          rotation: 1.4,
+          likes: 11,
+          liked: false,
+          userCreated: false
+        },
+        {
+          id: 'seed-3',
+          text: 'Tiwizi of kindness: let us show up for one another, share warmth, and protect our memory.',
+          author: 'Karim',
+          language: 'TIWIZI',
+          color: '#d9ece2',
+          rotation: -0.9,
+          likes: 9,
+          liked: false,
+          userCreated: false
+        },
+        {
+          id: 'seed-4',
+          text: 'Bonne année amazighe 2977 ! Santé, paix, créativité et belles rencontres à toute la promo.',
+          author: 'Anonymous',
+          language: 'FRANÇAIS',
+          color: '#f6d8d2',
+          rotation: 1.9,
+          likes: 7,
+          liked: false,
+          userCreated: false
+        }
+      ];
+
+      const composerNote = document.getElementById('composerNote');
+      const wishForm = document.getElementById('wishForm');
+      const wishText = document.getElementById('wishText');
+      const wishAuthor = document.getElementById('wishAuthor');
+      const wishLanguage = document.getElementById('wishLanguage');
+      const charCount = document.getElementById('charCount');
+      const toggleComposerBtn = document.getElementById('toggleComposerBtn');
+      const jumpComposerBtn = document.getElementById('jumpComposerBtn');
+      const swatches = Array.from(document.querySelectorAll('.swatch'));
+      const filterPills = Array.from(document.querySelectorAll('.filter-pill'));
+      const wishGrid = document.getElementById('wishGrid');
+      const emptyState = document.getElementById('emptyState');
+      const wishCountLabel = document.getElementById('wishCountLabel');
+      const copyLinkBtn = document.getElementById('copyLinkBtn');
+      const exportJsonBtn = document.getElementById('exportJsonBtn');
+      const importJsonInput = document.getElementById('importJsonInput');
+      const logoUploadInput = document.getElementById('logoUploadInput');
+      const clubLogoImg = document.getElementById('clubLogoImg');
+      const resetDemoBtn = document.getElementById('resetDemoBtn');
+      const toastEl = document.getElementById('toast');
+
+      let selectedColor = '#fae6a2';
+      let activeFilter = loadFilter();
+      let wishes = loadWishes();
+      let toastTimer = null;
+
+      function showToast(message) {
+        toastEl.textContent = message;
+        toastEl.classList.add('is-visible');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.classList.remove('is-visible');
+        }, 2600);
+      }
+
+      function loadFilter() {
+        try {
+          const saved = localStorage.getItem(FILTER_KEY);
+          const allowed = ['ALL', 'TAMAZIGHT', 'ENGLISH', 'FRANÇAIS', 'TIWIZI'];
+          return allowed.includes(saved) ? saved : 'ALL';
+        } catch (_) {
+          return 'ALL';
+        }
+      }
+
+      function loadWishes() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return [...SEED_WISHES];
+          const parsed = JSON.parse(raw);
+          return Array.isArray(parsed) ? parsed : [...SEED_WISHES];
+        } catch (_) {
+          return [...SEED_WISHES];
+        }
+      }
+
+      function initLogo() {
+        try {
+          const savedLogo = localStorage.getItem(LOGO_STORAGE_KEY);
+          if (savedLogo) {
+            clubLogoImg.src = savedLogo;
+          }
+        } catch (_) {}
+
+        clubLogoImg.addEventListener('error', () => {
+          clubLogoImg.onerror = null;
+          clubLogoImg.src = 'https://placehold.co/200x200/ffffff/3a2218?text=EMACC';
+        });
+      }
+
+      function saveWishes() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(wishes));
+        } catch (_) {
+          showToast('Could not save to localStorage.');
+        }
+      }
+
+      function setNoteColor(color) {
+        selectedColor = color;
+        composerNote.style.backgroundColor = color;
+        swatches.forEach((btn) => {
+          btn.classList.toggle('is-selected', btn.dataset.color === color);
+        });
+      }
+
+      function setComposerExpanded(expanded) {
+        wishForm.classList.toggle('is-hidden', !expanded);
+        toggleComposerBtn.textContent = expanded ? 'Hide' : 'Show';
+        toggleComposerBtn.setAttribute('aria-expanded', String(expanded));
+      }
+
+      function syncFilterUI() {
+        filterPills.forEach((pill) => {
+          pill.classList.toggle('is-active', pill.dataset.filter === activeFilter);
+        });
+      }
+
+      function renderBoard() {
+        syncFilterUI();
+        const visible = activeFilter === 'ALL'
+          ? wishes
+          : wishes.filter((w) => w.language === activeFilter);
+
+        wishCountLabel.textContent = `Showing ${visible.length} ${visible.length === 1 ? 'wish' : 'wishes'} (${wishes.length} total)`;
+
+        wishGrid.innerHTML = '';
+        if (visible.length === 0) {
+          emptyState.style.display = 'block';
+          return;
+        }
+        emptyState.style.display = 'none';
+
+        visible.forEach((wish) => {
+          const card = document.createElement('article');
+          card.className = 'wish-card';
+          card.style.backgroundColor = wish.color || '#fae6a2';
+          card.style.transform = `rotate(${wish.rotation || 0}deg)`;
+
+          const pin = document.createElement('div');
+          pin.className = 'pushpin wish-card-pin';
+          pin.setAttribute('aria-hidden', 'true');
+
+          const top = document.createElement('div');
+          top.className = 'wish-card-top';
+
+          const tag = document.createElement('span');
+          tag.className = 'wish-tag';
+          tag.textContent = wish.language || 'TAMAZIGHT';
+
+          const mark = document.createElement('span');
+          mark.className = 'tifinagh-mark';
+          mark.style.fontSize = '16px';
+          mark.textContent = 'ⵣ';
+          mark.setAttribute('aria-hidden', 'true');
+
+          top.appendChild(tag);
+          top.appendChild(mark);
+
+          const p = document.createElement('p');
+          p.className = 'wish-text';
+          p.textContent = wish.text;
+
+          const footer = document.createElement('div');
+          footer.className = 'wish-footer';
+
+          const author = document.createElement('span');
+          author.className = 'wish-author';
+          author.textContent = `— ${wish.author || 'Anonymous'}`;
+
+          const controls = document.createElement('div');
+          controls.className = 'wish-controls';
+
+          const likeBtn = document.createElement('button');
+          likeBtn.type = 'button';
+          likeBtn.className = `like-btn ${wish.liked ? 'is-liked' : ''}`;
+          likeBtn.textContent = `♥ ${wish.likes || 0}`;
+          likeBtn.setAttribute('aria-label', `Like wish (${wish.likes || 0})`);
+          likeBtn.addEventListener('click', () => {
+            wish.liked = !wish.liked;
+            wish.likes = Math.max(0, (wish.likes || 0) + (wish.liked ? 1 : -1));
+            saveWishes();
+            renderBoard();
+          });
+
+          controls.appendChild(likeBtn);
+
+          if (wish.userCreated) {
+            const delBtn = document.createElement('button');
+            delBtn.type = 'button';
+            delBtn.className = 'delete-btn';
+            delBtn.textContent = '×';
+            delBtn.setAttribute('aria-label', 'Delete wish');
+            delBtn.addEventListener('click', () => {
+              wishes = wishes.filter((item) => item.id !== wish.id);
+              saveWishes();
+              renderBoard();
+              showToast('Wish removed.');
+            });
+            controls.appendChild(delBtn);
+          }
+
+          footer.appendChild(author);
+          footer.appendChild(controls);
+
+          card.appendChild(pin);
+          card.appendChild(top);
+          card.appendChild(p);
+          card.appendChild(footer);
+          wishGrid.appendChild(card);
+        });
+      }
+
+      wishText.addEventListener('input', () => {
+        charCount.textContent = `${wishText.value.length} / 280`;
+      });
+
+      swatches.forEach((btn) => {
+        btn.addEventListener('click', () => setNoteColor(btn.dataset.color));
+      });
+
+      toggleComposerBtn.addEventListener('click', () => {
+        const expanded = toggleComposerBtn.getAttribute('aria-expanded') === 'true';
+        setComposerExpanded(!expanded);
+      });
+
+      jumpComposerBtn.addEventListener('click', () => {
+        setComposerExpanded(true);
+        composerNote.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        setTimeout(() => wishText.focus(), 180);
+      });
+
+      wishForm.addEventListener('submit', (event) => {
+        event.preventDefault();
+        const text = wishText.value.trim();
+        if (!text) return;
+
+        const author = wishAuthor.value.trim() || 'Anonymous';
+        const language = wishLanguage.value;
+        const rotation = Number(((Math.random() * 3.6) - 1.8).toFixed(1));
+
+        const entry = {
+          id: `wish-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+          text,
+          author,
+          language,
+          color: selectedColor,
+          rotation,
+          likes: 0,
+          liked: false,
+          userCreated: true
+        };
+
+        wishes = [entry, ...wishes];
+        saveWishes();
+
+        if (activeFilter !== 'ALL' && activeFilter !== language) {
+          activeFilter = 'ALL';
+          try { localStorage.setItem(FILTER_KEY, activeFilter); } catch (_) {}
+        }
+
+        wishForm.reset();
+        charCount.textContent = '0 / 280';
+        setNoteColor('#fae6a2');
+        renderBoard();
+        showToast('Wish pinned to the board! ⵣ');
+      });
+
+      filterPills.forEach((pill) => {
+        pill.addEventListener('click', () => {
+          activeFilter = pill.dataset.filter;
+          try { localStorage.setItem(FILTER_KEY, activeFilter); } catch (_) {}
+          renderBoard();
+        });
+      });
+
+      copyLinkBtn.addEventListener('click', () => {
+        const url = window.location.href;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(url).then(
+            () => showToast('Board link copied!'),
+            () => fallbackCopy(url)
+          );
+        } else {
+          fallbackCopy(url);
+        }
+      });
+
+      function fallbackCopy(text) {
+        const input = document.createElement('input');
+        input.value = text;
+        document.body.appendChild(input);
+        input.select();
+        try {
+          document.execCommand('copy');
+          showToast('Board link copied!');
+        } catch (_) {
+          showToast('Copy from your browser address bar.');
+        }
+        document.body.removeChild(input);
+      }
+
+      exportJsonBtn.addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(wishes, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'yennayer-2977-wishes.json';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('Exported wishes JSON.');
+      });
+
+      importJsonInput.addEventListener('change', (event) => {
+        const file = event.target.files && event.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const imported = JSON.parse(String(reader.result || '[]'));
+            if (!Array.isArray(imported)) throw new Error('Invalid format');
+            const normalized = imported
+              .filter((item) => item && typeof item.text === 'string' && item.text.trim())
+              .map((item, idx) => ({
+                id: String(item.id || `imp-${Date.now()}-${idx}`),
+                text: item.text.trim().slice(0, 280),
+                author: String(item.author || 'Anonymous').trim().slice(0, 60) || 'Anonymous',
+                language: ['TAMAZIGHT', 'ENGLISH', 'FRANÇAIS', 'TIWIZI'].includes(item.language)
+                  ? item.language
+                  : 'TAMAZIGHT',
+                color: item.color || '#fae6a2',
+                rotation: Number(item.rotation) || 0,
+                likes: Number(item.likes) || 0,
+                liked: Boolean(item.liked),
+                userCreated: true
+              }));
+            wishes = normalized;
+            saveWishes();
+            renderBoard();
+            showToast(`Imported ${normalized.length} wishes.`);
+          } catch (_) {
+            showToast('Invalid JSON file.');
+          }
+        };
+        reader.readAsText(file);
+        importJsonInput.value = '';
+      });
+
+      resetDemoBtn.addEventListener('click', () => {
+        wishes = [...SEED_WISHES];
+        saveWishes();
+        renderBoard();
+        showToast('Sample Yennayer wishes restored.');
+      });
+
+      logoUploadInput.addEventListener('change', (event) => {
+        const file = event.target.files && event.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          const dataUrl = String(reader.result || '');
+          if (!dataUrl.startsWith('data:image/')) {
+            showToast('Please choose a valid image file.');
+            return;
+          }
+          clubLogoImg.src = dataUrl;
+          try {
+            localStorage.setItem(LOGO_STORAGE_KEY, dataUrl);
+          } catch (_) {}
+          showToast('EMACC logo updated!');
+        };
+        reader.readAsDataURL(file);
+        logoUploadInput.value = '';
+      });
+
+      initLogo();
+      setNoteColor('#fae6a2');
+      renderBoard();
+    })();
+  </script>
+</body>
+</html>
